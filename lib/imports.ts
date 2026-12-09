@@ -2,6 +2,7 @@ import type { CatalogPlugin, Resource, GetResourceContext } from '@data-fair/typ
 import type { UDataConfig } from '#types'
 
 import axios from '@data-fair/lib-node/axios.js'
+import { pipeline } from 'node:stream/promises'
 import { dropApiKeyOnRedirect } from './api-key.ts'
 import { getFileExtension } from './file-extension.ts'
 
@@ -66,15 +67,7 @@ export const getResource = async ({ catalogConfig, secrets, importConfig, resour
   const filePath = path.join(tmpDir, fileName)
   await log.info(`Downloading resource to ${fileName}`)
 
-  // Create write stream
-  const writeStream = fs.createWriteStream(filePath)
-  response.data.pipe(writeStream)
-
-  // Return a promise that resolves with the file path
-  await new Promise((resolve, reject) => {
-    writeStream.on('finish', () => resolve(filePath))
-    writeStream.on('error', (error) => reject(error))
-  })
+  await pipeline(response.data, fs.createWriteStream(filePath))
   await log.info(`Resource ${udataResource.title} downloaded successfully!`)
 
   await log.step('Preparing the dataset')

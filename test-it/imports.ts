@@ -22,6 +22,10 @@ const server = http.createServer((req, res) => {
   } else if (req.url === '/file.csv') {
     res.writeHead(200, { 'content-type': 'text/csv' })
     res.end('a,b\n1,2\n')
+  } else if (req.url === '/truncated.csv') {
+    res.writeHead(200, { 'content-type': 'text/csv', 'content-length': '100000' })
+    res.write('a,b\n1,2\n')
+    setTimeout(() => res.socket!.destroy(), 50)
   }
 })
 
@@ -51,5 +55,10 @@ describe('getResource', () => {
     const resource = await importResource()
     assert.equal(resource.license, undefined)
     assert.equal(resource.frequency, undefined)
+  })
+
+  it('fails when the download is interrupted', { timeout: 5000 }, async () => {
+    remoteDataset = { id: 'ds1', title: 'Dataset' }
+    await assert.rejects(importResource('truncated.csv'))
   })
 })
