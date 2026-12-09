@@ -5,6 +5,10 @@ import axios from '@data-fair/lib-node/axios.js'
 import { dropApiKeyOnRedirect } from './api-key.ts'
 import { getFileExtension } from './file-extension.ts'
 
+// Frequencies accepted by catalogs and data-fair: udata also has unknown, punctual, hourly, etc.
+// https://github.com/data-fair/catalogs/blob/master/types-catalogs/resource/schema.ts
+const FREQUENCIES = new Set(['triennial', 'biennial', 'annual', 'semiannual', 'threeTimesAYear', 'quarterly', 'bimonthly', 'monthly', 'semimonthly', 'biweekly', 'threeTimesAMonth', 'weekly', 'semiweekly', 'threeTimesAWeek', 'daily', 'continuous', 'irregular'])
+
 export const getResource = async ({ catalogConfig, secrets, importConfig, resourceId, tmpDir, log }: GetResourceContext<UDataConfig>): ReturnType<CatalogPlugin['getResource']> => {
   // Decode the composite ID (format: "datasetId:resourceId")
   const parts = resourceId.split(':')
@@ -81,10 +85,12 @@ export const getResource = async ({ catalogConfig, secrets, importConfig, resour
   await log.info(`Dataset description from ${importConfig.useDatasetDescription ? 'remote dataset' : 'remote resource'}: ${description?.substring(0, 100)}${description?.length > 100 ? '...' : ''}`)
 
   const udataLicenses: { id: string, title: string, url: string }[] = (await axios.get(new URL('api/1/datasets/licenses', catalogConfig.url).href, axiosOptions)).data
-  const udataLicense = udataLicenses.find((l: any) => l.id === udataResource.license)
-  const license = udataLicense ? { title: udataLicense.title, href: udataLicense.url } : undefined
+  const udataLicense = udataLicenses.find((l: any) => l.id === dataset.license)
+  // data-fair requires a license href, udata has none for notspecified and the other-* licenses
+  const license = udataLicense?.url ? { title: udataLicense.title, href: udataLicense.url } : undefined
   if (license) await log.info(`License found: ${license.title}`)
-  else await log.warning('No license specified for this resource')
+  else await log.warning(`No usable license on the remote dataset (${dataset.license ?? 'none'})`)
+  const frequency = FREQUENCIES.has(dataset.frequency) ? dataset.frequency : undefined
 
   const resource: Resource = {
     id: resourceId,
@@ -92,9 +98,9 @@ export const getResource = async ({ catalogConfig, secrets, importConfig, resour
     description: importConfig.useDatasetDescription ? dataset.description : udataResource.description,
     filePath,
     format: udataResource.format,
-    frequency: udataResource.frequency,
+    frequency,
     license,
-    keywords: udataResource.tags,
+    keywords: dataset.tags,
     mimeType: udataResource.mime,
     origin: dataset.page,
     size: udataResource.filesize
