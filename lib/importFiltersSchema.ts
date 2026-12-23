@@ -15,10 +15,11 @@ export default {
       },
       layout: {
         getItems: {
-          url: '${context.catalogConfig.url}/api/1/organizations/suggest/',
+          url: '${context.catalogConfig.url}/api/1/organizations/?page_size=20',
+          itemsResults: 'data.data',
           itemTitle: 'item.name',
           itemValue: 'item.id',
-          itemIcon: 'item.image_url',
+          itemIcon: 'item.logo_thumbnail || item.image_url',
           qSearchParam: 'q'
         },
         if: {

@@ -42,7 +42,7 @@
       "layout": {
         "props": {
           "type": "password",
-          "autocomplete": "suppress"
+          "autocomplete": "new-password"
         }
       }
     },
@@ -73,10 +73,11 @@
       },
       "layout": {
         "getItems": {
-          "url": "${parent.data.url}/api/1/organizations/suggest/",
-          "itemsResults": "data",
+          "url": "${parent.data.url}/api/1/organizations/?page_size=20",
+          "itemsResults": "data.data",
           "itemTitle": "item.name",
-          "itemIcon": "item.image_url",
+          "itemIcon": "item.logo_thumbnail || item.image_url",
+          "itemValue": "({ id: item.id, name: item.name, ...(item.logo_thumbnail || item.image_url ? { image_url: item.logo_thumbnail || item.image_url } : {}) })",
           "itemKey": "item.id",
           "qSearchParam": "q"
         },
@@ -101,7 +102,7 @@
       "x-i18n-title": {
         "fr": "Paramètres de publication"
       },
-      "if": "parent.data.apiKey",
+      "if": "parent.data.apiKey && /^https?:\\/\\/(localhost(:\\d+)?|[^\\/]+\\.[^\\/]+).*[^\\/]$/.test(parent.data.url || '')",
       "children": [
         "organization",
         { 
