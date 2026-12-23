@@ -105,7 +105,7 @@
       "children": [
         "organization",
         { 
-          "if": "parent.data.url.includes('data.gouv.fr') && parent.data.organization",
+          "if": "parent.data.url?.includes('data.gouv.fr') && parent.data.organization",
           "children": [{
             "markdown": "## Certify your organization on data.gouv.fr\nCertification (optional) strengthens the **credibility** and **visibility** of your organization on data.gouv.fr.  \nIt also allows publications from Data Fair to display enriched previews on data.gouv.fr, such as:<br>- A **table** view (or **map** for geographic data)<br>- The description of the **data schema**<br>- The display of the **OpenAPI** documentation\n\n**How to do it?** As an administrator, you can make the request to [data.gouv.fr support](https://www.data.gouv.fr/support) specifying the URL of your organization.  [Learn more](https://guides.data.gouv.fr/organisations/obtenir-une-certification)",
             "x-i18n-markdown": {
